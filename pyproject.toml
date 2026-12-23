@@ -1,19 +1,27 @@
 [project]
 name = "seaborn-analisis-datos"
 version = "0.1.0"
-description = "Código, datos y prácticas del curso Seaborn para análisis de datos"
+description = "Código, datos y prácticas del curso de Seaborn: gráficos estadísticos con Python"
 requires-python = ">=3.12"
 dependencies = [
     "ipykernel>=6.29",
     "matplotlib>=3.9",
     "numpy>=2.1",
     "pandas>=2.2",
+    "scipy>=1.14",
     "seaborn>=0.13",
+    "statsmodels>=0.14",
 ]
 
 [dependency-groups]
 comprobacion = [
     "nbconvert>=7.16",
+]
+aplicacion = [
+    "streamlit>=1.40",
+]
+pruebas = [
+    "pytest>=8.3",
 ]
 
 [tool.uv]

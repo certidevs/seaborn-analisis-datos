@@ -15,7 +15,7 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: Instalar las bibliotecas
-        run: uv sync --group comprobacion
+        run: uv sync --group comprobacion --group pruebas
 
       - name: Descargar los datos de Brújula
         run: uv run python datos/descargar.py
@@ -23,9 +23,13 @@ jobs:
       - name: Ejecutar los scripts
         run: |
           while IFS= read -r script; do
-            # Las prácticas se rellenan a mano: se comprueba que compilan y se
-            # ejecuta su solución, en soluciones/.
-            case "$script" in */practica.py|*/practica_[0-9].py) uv run python -m py_compile "$script"; continue ;; esac
+            # Las pruebas se ejecutan en su paso, con pytest.
+            case "$script" in */pruebas/*) continue ;; esac
+            # Las prácticas se rellenan a mano y la aplicación abre un servidor:
+            # aquí solo se comprueba que compilan. Se ejecuta su solución.
+            case "$script" in
+              */practica.py|*/practica_[0-9].py|*/app.py) uv run python -m py_compile "$script"; continue ;;
+            esac
             echo "::group::$script"
             uv run python "$script"
             echo "::endgroup::"
@@ -38,6 +42,9 @@ jobs:
             uv run jupyter nbconvert --to notebook --execute --stdout "$cuaderno" > /dev/null
             echo "::endgroup::"
           done < <(find . -name '*.ipynb' -not -path './.venv/*' -not -path '*/.ipynb_checkpoints/*' | sort)
+
+      - name: Pasar las pruebas
+        run: uv run pytest herramientas/pruebas -q
 
       - name: Comprobar que se generaron las figuras
         run: |
